@@ -38,7 +38,7 @@ Quando si utilizza un'IA generativa per adattare testi, creare mappe concettuali
 
 ## Come si usa
 
-1. **Apri l'applicazione:** Avvia il file `prompt_sicuro_sostegno.html` in qualsiasi browser moderno (funziona anche offline).
+1. **Apri l'applicazione:** Avvia il file `AIsostegno.html` in qualsiasi browser moderno (funziona anche offline).
 2. **Compila il profilo:** Seleziona il grado scolastico, il percorso PEI e aggiungi i descrittori (puoi aiutarti con i pulsanti rapidi o partire da uno dei modelli precompilati).
 3. **Verifica l'anonimato:** Se compare l'avviso rosso di rilevamento dati sensibili o clinici, clicca su **"Anonimizza e Converti in Linguaggio ICF"**.
 4. **Esporta e utilizza con l'IA:**
