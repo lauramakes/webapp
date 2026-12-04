@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sostegno | Profilo PEI anonimo per l'IA (ICF &amp; UDL 3.0)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Atkinson Hyperlegible per accessibilità -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        accessible: ['"Atkinson Hyperlegible"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        mim: {
+                            50: '#f0f5fa',
+                            100: '#dce8f5',
+                            200: '#bed5ec',
+                            500: '#2563eb',
+                            600: '#0059b3',
+                            700: '#004080',
+                            800: '#002b59',
+                            900: '#001a38',
+                        },
+                        safe: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .accessible-mode {
+            font-family: 'Atkinson Hyperlegible', sans-serif !important;
+            letter-spacing: 0.02em;
+            line-height: 1.65;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Top Header -->
+    <header class="bg-mim-800 text-white border-b border-mim-700 shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-mim-600 p-2.5 rounded-xl border border-mim-500/40 shadow-inner shrink-0">
+                        <i data-lucide="user-check" class="w-6 h-6 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
+                            AI Sostegno
+                        </h1>
+                        <p class="text-xs sm:text-sm text-mim-100 mt-0.5">
+                            Prepara profili PEI anonimizzati da usare con l'IA (GDPR artt. 5 e 9, AI Act e Linee Guida MIM)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Badge Privacy & Accessibilità -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="inline-flex items-center gap-2 bg-emerald-950/60 border border-emerald-400/40 text-emerald-200 px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm" title="Nessun dato viene inviato a server esterni. Elaborazione interamente in memoria.">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Elaborazione 100% Locale nel Browser</span>
+                    </div>
+                    <button id="toggleFontBtn" type="button" onclick="toggleAccessibleFont()" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer" aria-pressed="false" title="Attiva font ad alta leggibilità">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        <span id="toggleFontLabel">Alta Leggibilità</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- BREVE SPIEGAZIONE OPERATIVA (Tono sobrio e pratico) -->
+    <section aria-label="Istruzioni d'uso" class="bg-mim-50/70 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong>Come usare questo strumento:</strong> compila i campi qui sotto descrivendo il funzionamento dell'alunno in ottica ICF e UDL (senza inserire nomi reali o diagnosi cliniche). Copia poi il testo generato a destra e incollalo all'inizio della chat con l'IA prima di chiedere l'adattamento di un materiale o di un'attività. I dati restano salvati solo nella memoria locale del tuo browser.
+            </p>
+        </div>
+    </section>
+
+    <!-- BARRA GESTIONE PROFILI SALVATI IN LOCALE (LocalStorage) -->
+    <section aria-label="Archivio locale dei profili studenti" class="bg-slate-100 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                
+                <!-- Selezione / Caricamento Profilo Salvato -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-mim-800 uppercase tracking-wider mr-1">
+                        <i data-lucide="folder-lock" class="w-4 h-4 text-mim-600"></i>
+                        <span>I Miei Profili Salvati:</span>
+                    </div>
+                    <label for="savedProfilesSelect" class="sr-only">Seleziona un profilo salvato localmente</label>
+                    <select id="savedProfilesSelect" onchange="loadSelectedSavedProfile()" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none min-w-[200px]">
+                        <option value="">-- Nessun profilo salvato selezionato --</option>
+                    </select>
+                    <button type="button" onclick="renameCurrentSavedProfile()" id="renameProfileBtn" disabled class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer" title="Rinomina il codice del profilo selezionato">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Rinomina</span>
+                    </button>
+                    <button type="button" onclick="deleteCurrentSavedProfile()" id="deleteProfileBtn" disabled class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer" title="Elimina il profilo selezionato dal browser">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Elimina</span>
+                    </button>
+                </div>
+
+                <!-- Salvataggio nuovo/corrente + Backup JSON -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <label for="profileAliasInput" class="sr-only">Codice anonimo studente (es. Studente A - 2ª Media)</label>
+                        <input type="text" id="profileAliasInput" placeholder="Codice anonimo (es. Studente A - 2ª Media)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none w-56 sm:w-64" />
+                        <button type="button" onclick="saveCurrentProfileToLocal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-mim-600 hover:bg-mim-700 text-white shadow-xs transition cursor-pointer" title="Salva o aggiorna questo profilo nella memoria locale del tuo browser">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            <span>Salva nel Browser</span>
+                        </button>
+                    </div>
+
+                    <div class="h-4 w-px bg-slate-300 hidden sm:block mx-0.5"></div>
+
+                    <!-- Esporta / Importa Backup su File -->
+                    <button type="button" onclick="exportProfilesJSON()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer" title="Scarica sul tuo dispositivo un file di backup con i tuoi profili anonimi">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Esporta file</span>
+                    </button>
+                    <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer" title="Ricarica i profili da un file salvato in precedenza sul tuo dispositivo">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Importa file</span>
+                        <input type="file" id="importJsonInput" accept=".json,application/json" onchange="importProfilesJSON(event)" class="hidden" />
+                    </label>
+                </div>
+            </div>
+
+            <!-- Messaggio di stato / conferma salvataggio locale -->
+            <div id="storageStatusBanner" class="hidden mt-2 rounded-lg px-3 py-2 text-xs font-medium flex items-center justify-between gap-2" role="status">
+                <span id="storageStatusText"></span>
+                <button type="button" onclick="document.getElementById('storageStatusBanner').classList.add('hidden')" class="opacity-70 hover:opacity-100 cursor-pointer" aria-label="Chiudi avviso">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Barra Preset Profili Educativi & Test Privacy -->
+    <section aria-label="Modelli di profilo rapidi" class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 uppercase tracking-wider shrink-0">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-mim-600"></i>
+                    <span>Modelli di Esempio (Gradi/Bisogni diversi):</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="loadPreset('primaria')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-mim-50 text-mim-700 hover:bg-mim-100 border border-mim-200 transition cursor-pointer">
+                        <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+                        Primaria: PEI Primo Ciclo
+                    </button>
+                    <button type="button" onclick="loadPreset('secondaria1')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-mim-50 text-mim-700 hover:bg-mim-100 border border-mim-200 transition cursor-pointer">
+                        <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                        Sec. I Grado: PEI Obiettivi Minimi
+                    </button>
+                    <button type="button" onclick="loadPreset('secondaria2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-mim-50 text-mim-700 hover:bg-mim-100 border border-mim-200 transition cursor-pointer">
+                        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                        Sec. II Grado: PEI Differenziato
+                    </button>
+                    <div class="h-4 w-px bg-slate-300 hidden sm:block mx-1"></div>
+                    <button type="button" onclick="loadPreset('testClinico')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 transition cursor-pointer" title="Carica un esempio contenente nomi reali e diagnosi per testare la conversione automatica in linguaggio ICF">
+                        <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                        Testa Filtro Privacy &amp; ICF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- COLONNA SINISTRA: Definizione Profilo PEI & ICF (7 colonne) -->
+            <div class="lg:col-span-7 space-y-5">
+
+                <!-- PANNELLO ALLERTA PRIVACY & CONVERSIONE ICF (visibile se rilevati dati sensibili/identificativi) -->
+                <div id="privacyGuardPanel" role="alert" aria-live="polite" class="hidden rounded-2xl border-2 border-rose-500 bg-rose-50 p-4 shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-rose-600 text-white p-2 rounded-xl shrink-0 mt-0.5">
+                            <i data-lucide="shield-ban" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h2 class="text-sm sm:text-base font-bold text-rose-900">
+                                Rilevati Dati Personali o Diagnosi Cliniche (GDPR artt. 5 e 9)
+                            </h2>
+                            <p class="text-xs text-rose-800 mt-0.5">
+                                Non inserire nomi reali né etichette mediche/codici ICD-10: convertili in descrittori funzionali ICF.
+                            </p>
+                            <ul id="guardIssuesList" class="mt-2.5 space-y-1.5 text-xs text-rose-900 list-disc pl-4"></ul>
+                            <div class="mt-3">
+                                <button type="button" onclick="anonymizeAndConvertToICF()" class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs px-3.5 py-2 rounded-lg shadow-sm transition cursor-pointer">
+                                    <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                                    Anonimizza e Converti in Linguaggio ICF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEZIONE 1: Grado Scolastico e Tipologia di PEI (L. 104/1992) -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-mim-50/80 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-mim-600 text-white font-bold text-sm flex items-center justify-center">1</span>
+                            <h2 class="font-bold text-slate-800 text-base sm:text-lg">Grado Scolastico e Tipologia di PEI (L. 104/92)</h2>
+                        </div>
+                        <span class="text-xs font-medium text-mim-700 bg-mim-100 px-2.5 py-1 rounded-md">D.Lgs. 66/2017</span>
+                    </div>
+
+                    <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="schoolGradeSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Ordine e Grado di Scuola
+                            </label>
+                            <select id="schoolGradeSelect" onchange="handleFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition">
+                                <option value="Scuola dell'Infanzia">Scuola dell'Infanzia</option>
+                                <option value="Scuola Primaria (Primo Biennio / Cl. 1ª-2ª)">Scuola Primaria (Primo Biennio / Cl. 1ª-2ª)</option>
+                                <option value="Scuola Primaria (Secondo Biennio / Cl. 3ª-5ª)">Scuola Primaria (Secondo Biennio / Cl. 3ª-5ª)</option>
+                                <option value="Scuola Secondaria di I grado">Scuola Secondaria di I grado</option>
+                                <option value="Scuola Secondaria di II grado (Biennio)">Scuola Secondaria di II grado (Biennio)</option>
+                                <option value="Scuola Secondaria di II grado (Triennio)">Scuola Secondaria di II grado (Triennio)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="besAreaSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Percorso Curricolare del PEI
+                            </label>
+                            <select id="besAreaSelect" onchange="handleFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition">
+                                <option value="PEI con progettazione per obiettivi minimi / riconducibili alla classe (L. 104/92)">PEI - Obiettivi minimi / riconducibili alla classe</option>
+                                <option value="PEI con progettazione personalizzata / differenziata (L. 104/92)">PEI - Progettazione personalizzata / differenziata</option>
+                                <option value="PEI con percorsi equipollenti / prove adattate (Esame di Stato - D.Lgs. 62/2017)">PEI - Percorso equipollente (D.Lgs. 62/2017)</option>
+                                <option value="PEI Scuola dell'Infanzia - Campi di esperienza e autonomie (L. 104/92)">PEI Infanzia - Campi di esperienza e autonomie</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SEZIONE 2: Punti di Forza e Canali Preferenziali (UDL 3.0) -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-mim-50/80 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-mim-600 text-white font-bold text-sm flex items-center justify-center">2</span>
+                            <h2 class="font-bold text-slate-800 text-base sm:text-lg">Punti di Forza, Canali Preferenziali e Interessi</h2>
+                        </div>
+                        <span class="text-xs font-medium text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md">UDL 3.0 &bull; Risorse</span>
+                    </div>
+
+                    <div class="p-5 space-y-3">
+                        <p class="text-xs text-slate-600">
+                            Indica su quali punti di forza, canali sensoriali o interessi specifici dell'alunno l'IA può far leva per rendere l'apprendimento accessibile e motivante.
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="appendTag('strengthsInput', 'canale visivo-iconico preferenziale (immagini, schemi, video)')" class="text-xs bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Canale visivo-iconico</button>
+                            <button type="button" onclick="appendTag('strengthsInput', 'apprendimento pratico, esperienziale e manipolativo')" class="text-xs bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Pratico / manipolativo</button>
+                            <button type="button" onclick="appendTag('strengthsInput', 'buona comprensione orale in contesti guidati')" class="text-xs bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Comprensione orale</button>
+                            <button type="button" onclick="appendTag('strengthsInput', 'buona collaborazione in coppia o piccolo gruppo strutturato')" class="text-xs bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Lavoro in piccolo gruppo</button>
+                            <button type="button" onclick="appendTag('strengthsInput', 'forte motivazione verso strumenti digitali e multimediali')" class="text-xs bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Strumenti digitali</button>
+                        </div>
+
+                        <label for="strengthsInput" class="sr-only">Punti di forza e canali preferenziali</label>
+                        <textarea id="strengthsInput" rows="2" oninput="handleFormChange()" placeholder="Es. Buon aggancio attraverso esempi concreti, immagini reali e collegamenti con esperienze quotidiane..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition"></textarea>
+                    </div>
+                </section>
+
+                <!-- SEZIONE 3: Funzionamento, Attività e Partecipazione (Modello ICF) -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-mim-50/80 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-mim-600 text-white font-bold text-sm flex items-center justify-center">3</span>
+                            <h2 class="font-bold text-slate-800 text-base sm:text-lg">Funzionamento e Bisogni Osservati (Base ICF)</h2>
+                        </div>
+                        <span class="text-xs font-medium text-mim-700 bg-mim-100 px-2.5 py-1 rounded-md">No Diagnosi Cliniche</span>
+                    </div>
+
+                    <div class="p-5 space-y-3">
+                        <p class="text-xs text-slate-600">
+                            Descrivi il funzionamento scolastico in termini di <strong>attività e partecipazione</strong> (mai etichette mediche o codici ICD-10).
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="appendTag('needsInput', 'necessità di strutturazione visiva e routine prevedibili')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Strutturazione visiva</button>
+                            <button type="button" onclick="appendTag('needsInput', 'affaticabilità nella decodifica di testi lunghi e densi')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Decodifica testo</button>
+                            <button type="button" onclick="appendTag('needsInput', 'difficoltà nella comprensione del linguaggio astratto o figurato')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Linguaggio astratto/figurato</button>
+                            <button type="button" onclick="appendTag('needsInput', 'tempi di attenzione sostenuta brevi e necessità di segmentazione del compito')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Attenzione e segmentazione</button>
+                            <button type="button" onclick="appendTag('needsInput', 'bisogno di supporto nella pianificazione e organizzazione delle sequenze')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Funzioni esecutive/Sequenze</button>
+                            <button type="button" onclick="appendTag('needsInput', 'fragilità nella produzione scritta autonoma')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Produzione scritta</button>
+                            <button type="button" onclick="appendTag('needsInput', 'necessità di comunicazione aumentativa (CAA) o supporti visivi associati alle parole')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Supporti CAA / Simboli</button>
+                        </div>
+
+                        <label for="needsInput" class="sr-only">Funzionamento e bisogni educativi osservati</label>
+                        <textarea id="needsInput" rows="3" oninput="handleFormChange()" placeholder="Es. Difficoltà nel mantenere l'attenzione su consegne multiple, necessità di esempi concreti prima di passare alla regola generale..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition"></textarea>
+                    </div>
+                </section>
+
+                <!-- SEZIONE 4: Risorse di Supporto in Aula e Facilitatori (ICF Fattori Ambientali) -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-mim-50/80 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-mim-600 text-white font-bold text-sm flex items-center justify-center">4</span>
+                            <h2 class="font-bold text-slate-800 text-base sm:text-lg">Risorse di Supporto in Aula e Facilitatori</h2>
+                        </div>
+                        <span class="text-xs font-medium text-mim-700 bg-mim-100 px-2.5 py-1 rounded-md">ICF Fattori Ambientali</span>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <p class="text-xs text-slate-600">
+                            Indica la copertura oraria/presenza in aula durante l'attività (D.Lgs. 66/2017 art. 7) e i facilitatori/strumenti previsti dal PEI.
+                        </p>
+
+                        <!-- Risorse di Supporto Umano in Classe -->
+                        <div class="bg-mim-50/60 border border-mim-200/80 rounded-xl p-3.5 space-y-3">
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-mim-900">
+                                <i data-lucide="users" class="w-4 h-4 text-mim-600"></i>
+                                <span>Presenza delle Figure di Supporto nell'Ora di Lezione</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="supportTeacherSelect" class="block text-xs font-semibold text-slate-700 mb-1">
+                                        Docente per il Sostegno Didattico
+                                    </label>
+                                    <select id="supportTeacherSelect" onchange="handleFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition">
+                                        <option value="Presente in compresenza durante questa lezione/attività">Presente in compresenza in questa ora</option>
+                                        <option value="Copertura parziale (assente in questa ora: attività gestita dal solo docente curricolare)">Copertura parziale (assente in questa ora)</option>
+                                        <option value="Copertura totale / prevalente sull'orario settimanale">Copertura totale / prevalente sull'orario</option>
+                                        <option value="Attività laboratoriale / piccolo gruppo fuori dall'aula">Attività in piccolo gruppo / laboratorio</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="assistantSelect" class="block text-xs font-semibold text-slate-700 mb-1">
+                                        Assistente Autonomia e Comunicazione (ASACOM)
+                                    </label>
+                                    <select id="assistantSelect" onchange="handleFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition">
+                                        <option value="Non assegnato nel PEI">Non assegnato nel PEI</option>
+                                        <option value="Presente in aula durante questa lezione/attività">Presente in aula in questa ora</option>
+                                        <option value="Assegnato su altre ore (assente in questa lezione)">Assegnato su altre ore (assente ora)</option>
+                                        <option value="Supporto comunicativo specifico (CAA / LIS / mediazione)">Supporto comunicativo (CAA / LIS)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="appendTag('facilitatorsInput', 'frasi brevi e lineari (max 15 parole) con lessico ad alta frequenza')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Frasi brevi (max 15 parole)</button>
+                            <button type="button" onclick="appendTag('facilitatorsInput', 'parole chiave in grassetto e glossario visivo dei termini specifici')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Parole chiave e glossario</button>
+                            <button type="button" onclick="appendTag('facilitatorsInput', 'testo ad alta leggibilità compatibile con sintesi vocale (TTS)')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Sintesi vocale (TTS)</button>
+                            <button type="button" onclick="appendTag('facilitatorsInput', 'organizzatori anticipati, schemi gerarchici e mappe concettuali')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Mappe e schemi</button>
+                            <button type="button" onclick="appendTag('facilitatorsInput', 'quesiti strutturati (scelta multipla a 3 opzioni, abbinamento, vero/falso)')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Quesiti strutturati</button>
+                            <button type="button" onclick="appendTag('facilitatorsInput', 'riduzione quantitativa degli esercizi sugli obiettivi essenziali del PEI')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Riduzione quantitativa</button>
+                            <button type="button" onclick="appendTag('facilitatorsInput', 'attività cooperativa con compagno tutor (peer tutoring)')" class="text-xs bg-slate-100 hover:bg-mim-100 text-slate-700 hover:text-mim-800 px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer">+ Peer tutoring</button>
+                        </div>
+
+                        <label for="facilitatorsInput" class="sr-only">Facilitatori e adattamenti previsti dal PEI</label>
+                        <textarea id="facilitatorsInput" rows="3" oninput="handleFormChange()" placeholder="Es. Mappe concettuali con parole chiave, riduzione del carico di scrittura, quesiti a scelta multipla o abbinamento..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition"></textarea>
+                    </div>
+                </section>
+
+                <!-- SEZIONE 5: Argomento e Obiettivo della Lezione del Giorno (Opzionale) -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-emerald-50/80 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-safe-600 text-white font-bold text-sm flex items-center justify-center">5</span>
+                            <h2 class="font-bold text-slate-800 text-base sm:text-lg">Lezione / Attività del Giorno <span class="text-xs font-normal text-slate-500">(Opzionale)</span></h2>
+                        </div>
+                        <span class="text-xs font-medium text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-md">Prompt Pronto</span>
+                    </div>
+
+                    <div class="p-5 space-y-3">
+                        <p class="text-xs text-slate-600">
+                            Se vuoi già chiedere qualcosa all'IA per la lezione di oggi, scrivi qui disciplina, argomento e tipo di materiale (non viene salvato nei profili fissi dell'alunno).
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="lessonSubjectInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                                    Disciplina / Ambito
+                                </label>
+                                <input type="text" id="lessonSubjectInput" oninput="handleFormChange()" placeholder="Es. Storia, Scienze, Matematica..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition" />
+                            </div>
+                            <div>
+                                <label for="lessonTaskSelect" class="block text-xs font-semibold text-slate-700 mb-1">
+                                    Tipo di Materiale Richiesto
+                                </label>
+                                <select id="lessonTaskSelect" onchange="handleFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition">
+                                    <option value="">-- Solo profilo (nessuna richiesta oggi) --</option>
+                                    <option value="Adattamento testo e glossario delle parole chiave">Adattamento testo + glossario</option>
+                                    <option value="Schema visivo / mappa concettuale strutturata">Schema / mappa concettuale</option>
+                                    <option value="Esercizi graduati / verifica equipollente">Esercizi graduati / verifica</option>
+                                    <option value="Attività cooperativa per piccolo gruppo / peer tutoring">Attività cooperativa / peer tutoring</option>
+                                    <option value="Guida visiva passo-passo per attività laboratoriale">Guida passo-passo laboratorio</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="lessonTopicInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Argomento o Obiettivo della Lezione
+                            </label>
+                            <textarea id="lessonTopicInput" rows="2" oninput="handleFormChange()" placeholder="Es. La fotosintesi clorofilliana: comprendere gli elementi necessari alla pianta (acqua, luce, anidride carbonica)..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-mim-600 focus:ring-2 focus:ring-mim-500/20 outline-none transition"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- COLONNA DESTRA: Blocco Profilo Pronto per l'IA (5 colonne) -->
+            <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
+
+                <!-- BOX ANTEPRIMA PROFILO -->
+                <section class="bg-white rounded-2xl border-2 border-mim-600/30 shadow-md overflow-hidden">
+                    <div class="bg-mim-800 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="file-badge" class="w-5 h-5 text-emerald-300"></i>
+                            <h2 class="font-bold text-base">Blocco Profilo Pronto per l'IA</h2>
+                        </div>
+                        <span id="statusBadge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Anonimizzato &bull; Conforme
+                        </span>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Copia questo blocco e incollalo <strong>in testa al tuo prompt</strong> (o nelle istruzioni personalizzate) su qualsiasi assistente IA prima di descrivere l'attività didattica, oppure <strong>scaricalo come file (.txt)</strong> e caricalo come fonte o allegato nel chatbot.
+                        </p>
+
+                        <div class="relative">
+                            <label for="generatedProfile" class="sr-only">Testo del profilo educativo generato</label>
+                            <textarea id="generatedProfile" rows="16" readonly class="w-full rounded-xl bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm p-4 leading-relaxed border border-slate-700 focus:outline-none resize-y"></textarea>
+                        </div>
+
+                        <!-- Pulsanti Copia + Scarica .txt + Azzera -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="copyProfileBtn" type="button" onclick="copySafeProfile()" class="flex-grow inline-flex items-center justify-center gap-2 bg-safe-600 hover:bg-safe-700 active:scale-[0.99] text-white font-bold text-sm px-4 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span id="copyBtnText">Copia Profilo</span>
+                            </button>
+                            <button id="downloadTxtBtn" type="button" onclick="downloadProfileFile()" class="inline-flex items-center justify-center gap-1.5 bg-mim-600 hover:bg-mim-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-sm transition cursor-pointer" title="Scarica in formato testo (.txt) per Notebook o PC">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                <span>Scarica .txt</span>
+                            </button>
+                            <button type="button" onclick="resetForm()" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-3 rounded-xl transition cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                <span>Azzera</span>
+                            </button>
+                        </div>
+
+                        <!-- Feedback visivo copia / download -->
+                        <div id="copyFeedback" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2.5 text-xs font-medium flex items-center gap-2" role="status">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                            <span id="copyFeedbackText">Profilo copiato! Incollalo all'inizio della chat IA, seguito dalla tua richiesta didattica.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Promemoria sintetico GDPR & Linee Guida MIM -->
+                <aside class="bg-mim-50 rounded-2xl border border-mim-200 p-4 text-xs text-slate-700 space-y-2">
+                    <div class="flex items-center gap-2 font-bold text-mim-900">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-mim-600"></i>
+                        <span>Garanzie Integrate nel Blocco Generato</span>
+                    </div>
+                    <ul class="space-y-1.5 pl-5 list-disc text-slate-600">
+                        <li><strong>Minimizzazione (GDPR Art. 5 e 9):</strong> Zero dati anagrafici, scolastici o sanitari; solo descrittori funzionali ICF.</li>
+                        <li><strong>Vincoli AI Act (Reg. UE 2024/1689):</strong> Il blocco istruisce esplicitamente l'IA a non formulare diagnosi, profilazioni emotive o voti sommative, mantenendo la supervisione umana del docente.</li>
+                    </ul>
+                </aside>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Minimalista -->
+    <footer class="bg-white border-t border-slate-200 mt-8 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span><strong>AI Sostegno</strong> &mdash; Supporto alla didattica inclusiva (ICF &amp; UDL 3.0)</span>
+            <span>Conforme a Linee Guida MIM sull'IA (2025) &bull; Reg. UE 2024/1689 &bull; GDPR</span>
+        </div>
+    </footer>
+
+    <!-- LOGICA APPLICATIVA 100% CLIENT-SIDE -->
+    <script>
+        const STORAGE_KEY = 'profilo_educativo_sicuro_v1';
+        let currentLoadedProfileId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            refreshSavedProfilesDropdown();
+            loadPreset('primaria');
+        });
+
+        // Nomi propri italiani comuni per rilevamento PII (GDPR Art. 5)
+        const COMMON_ITALIAN_NAMES = [
+            'marco', 'giulia', 'luca', 'sofia', 'alessandro', 'francesca', 'matteo', 'chiara',
+            'lorenzo', 'sara', 'andrea', 'martina', 'davide', 'elena', 'simone', 'giorgia',
+            'federico', 'alice', 'riccardo', 'valentina', 'tommaso', 'aurora', 'gabriele',
+            'anna', 'leonardo', 'beatrice', 'francesco', 'giovanni', 'maria', 'paolo', 'laura',
+            'antonio', 'giuseppe', 'roberto', 'stefano', 'elisa', 'silvia', 'michele', 'emma',
+            'mattia', 'nicolò', 'nicolo', 'samuele', 'pietro', 'filippo', 'edoardo', 'christian',
+            'giacomo', 'daniele', 'emanuele', 'vittoria', 'greta', 'camilla', 'noemi', 'rebecca',
+            'giada', 'gaia', 'federica', 'ilaria', 'serena', 'monica', 'paola', 'barbara',
+            'claudio', 'massimo', 'fabio', 'alberto', 'enrico', 'luigi', 'salvatore', 'vincenzo'
+        ];
+
+        // Mappa di traduzione termini clinici/sanitari -> descrittori funzionali ICF (GDPR Art. 9)
+        const CLINICAL_TO_ICF_MAP = [
+            {
+                regex: /\b(autismo|autistico|autistica|spettro autistico|asd|f84(\.\d+)?)\b/gi,
+                label: 'Condizione dello spettro autistico / codice ICD-10 F84',
+                icfSuggestion: 'bisogno di strutturazione visiva, prevedibilità e chiarezza comunicativa',
+                replacement: 'necessità di strutturazione visiva, routine prevedibili e comunicazione esplicita'
+            },
+            {
+                regex: /\b(adhd|dop|iperattività|iperattivo|iperattiva|deficit di attenzione|f90(\.\d+)?)\b/gi,
+                label: 'Diagnosi attentiva/comportamentale / codice ICD-10 F90',
+                icfSuggestion: 'tempi di attenzione sostenuta brevi e necessità di segmentazione del compito',
+                replacement: 'tempi di attenzione sostenuta brevi e necessità di segmentazione del compito in step'
+            },
+            {
+                regex: /\b(dsa|dislessia|dislessico|dislessica|disortografia|disgrafia|discalculia|f81(\.\d+)?)\b/gi,
+                label: 'Disturbo Specifico dell\'Apprendimento / codice ICD-10 F81',
+                icfSuggestion: 'affaticabilità nella decodifica del testo scritto o negli automatismi di calcolo',
+                replacement: 'affaticabilità nella decodifica del testo scritto e necessità di strumenti compensativi'
+            },
+            {
+                regex: /\b(ritardo cognitivo|disabilità intellettiva|ritardo mentale|qi\s*\d+|f7[0-9](\.\d+)?)\b/gi,
+                label: 'Profilo cognitivo clinico / codice ICD-10 F70-F79',
+                icfSuggestion: 'necessità di esempi concreti, gradualità e semplificazione concettuale',
+                replacement: 'bisogno di apprendimento graduale, esempi concreti e riduzione della complessità astratta'
+            },
+            {
+                regex: /\b(legge\s*104(\/92)?\s*(art\.?\s*3\s*comma\s*3|comma\s*3|gravità)|handicap grave|invalidità)\b/gi,
+                label: 'Riferimento a gravità certificata (dato sanitario)',
+                icfSuggestion: 'progettazione personalizzata con adattamento significativo degli obiettivi e dei materiali',
+                replacement: 'progettazione personalizzata con adattamento significativo degli obiettivi e dei materiali'
+            },
+            {
+                regex: /\b(ritalin|metilfenidato|risperidone|depakin|farmaco|terapia farmacologica|psicofarmaci)\b/gi,
+                label: 'Terapia farmacologica (GDPR Art. 9)',
+                icfSuggestion: 'rimuovere ogni riferimento a farmaci o terapie mediche',
+                replacement: ''
+            }
+        ];
+
+        // Pattern identificativi (GDPR Art. 5)
+        const PII_PATTERNS = [
+            {
+                regex: /\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b/gi,
+                label: 'Codice Fiscale'
+            },
+            {
+                regex: /\b\d{1,2}[\/\-\.]\d{1,2}[\/\-\.](19|20)\d{2}\b/g,
+                label: 'Data anagrafica'
+            },
+            {
+                regex: /\b(nato il|nata il|nato a|nata a|residente a)\s+[A-ZÀ-Úa-zà-ú0-9\s,]+/gi,
+                label: 'Luogo o data di nascita/residenza'
+            },
+            {
+                regex: /\b(I\.?C\.?|Istituto Comprensivo|Liceo|I\.?T\.?I\.?S\.?|I\.?P\.?S\.?I\.?A\.?|Scuola Media|Scuola Primaria)\s+["«']?[A-ZÀ-Ú][a-zà-ú]+(\s+[A-ZÀ-Ú][a-zà-ú]+)*["»']?/g,
+                label: 'Denominazione istituto scolastico'
+            },
+            {
+                regex: /\b(alunno|alunna|studente|studentessa|bambino|bambina|ragazzo|ragazza)\s+([A-ZÀ-Ú][a-zà-ú]+)(\s+[A-ZÀ-Ú][a-zà-ú]+)?\b/gi,
+                label: 'Nome proprio associato allo studente'
+            },
+            {
+                regex: /\b([A-ZÀ-Ú][a-zà-ú]{2,})\s+([A-ZÀ-Ú][a-zà-ú]{2,})\b/g,
+                label: 'Possibile Nome e Cognome',
+                checkName: true
+            }
+        ];
+
+        // Pattern pratiche vietate o ad alto rischio AI Act (Reg. UE 2024/1689)
+        const AI_ACT_PATTERNS = [
+            {
+                regex: /\b(assegna\s+un\s+voto|valuta\s+con\s+voto|giudizio\s+finale|bocciatura|promozione|scrutinio)\b/gi,
+                label: 'Valutazione sommativa automatizzata (Allegato III AI Act)',
+                suggestion: 'Rimuovere richieste di voti o giudizi valutativi automatizzati'
+            },
+            {
+                regex: /\b(riconoscimento\s+delle\s+emozioni|analisi\s+emotiva|stato\s+emotivo|profilazione\s+psicologica|sentiment\s+analysis)\b/gi,
+                label: 'Riconoscimento delle emozioni in ambito educativo (Art. 5 AI Act)',
+                suggestion: 'Rimuovere qualsiasi riferimento all\'analisi emotiva o profilazione psicologica'
+            }
+        ];
+
+        // Modelli precompilati dimostrativi per PEI (Legge 104/1992)
+        const PRESETS = {
+            primaria: {
+                grade: 'Scuola Primaria (Secondo Biennio / Cl. 3ª-5ª)',
+                besArea: 'PEI con progettazione per obiettivi minimi / riconducibili alla classe (L. 104/92)',
+                supportTeacher: 'Presente in compresenza durante questa lezione/attività',
+                assistant: 'Non assegnato nel PEI',
+                strengths: 'Canale visivo-iconico preferenziale, ottima comprensione orale contestualizzata, curiosità verso esperimenti pratici e immagini.',
+                needs: 'Affaticabilità nella decodifica di testi lunghi e densi, fragilità nella memoria di lavoro verbale e nella produzione scritta autonoma.',
+                facilitators: 'Frasi brevi e lineari (max 15 parole) con lessico ad alta frequenza, parole chiave in grassetto, testo ad alta leggibilità compatibile con sintesi vocale (TTS), mappe concettuali.'
+            },
+            secondaria1: {
+                grade: 'Scuola Secondaria di I grado',
+                besArea: 'PEI con progettazione per obiettivi minimi / riconducibili alla classe (L. 104/92)',
+                supportTeacher: 'Copertura parziale (assente in questa ora: attività gestita dal solo docente curricolare)',
+                assistant: 'Non assegnato nel PEI',
+                strengths: 'Apprendimento pratico, esperienziale e manipolativo, buona collaborazione in coppia o piccolo gruppo strutturato.',
+                needs: 'Tempi di attenzione sostenuta brevi e necessità di segmentazione del compito, bisogno di supporto nella pianificazione e organizzazione delle sequenze.',
+                facilitators: 'Attività cooperativa con compagno tutor (peer tutoring), organizzatori anticipati, riduzione quantitativa degli esercizi sugli obiettivi essenziali del PEI.'
+            },
+            secondaria2: {
+                grade: 'Scuola Secondaria di II grado (Biennio)',
+                besArea: 'PEI con progettazione personalizzata / differenziata (L. 104/92)',
+                supportTeacher: 'Presente in compresenza durante questa lezione/attività',
+                assistant: 'Presente in aula durante questa lezione/attività',
+                strengths: 'Canale visivo-iconico preferenziale, forte motivazione verso strumenti digitali e multimediali, buon aggancio su compiti concreti.',
+                needs: 'Difficoltà nella comprensione del linguaggio astratto o figurato, necessità di strutturazione visiva e routine prevedibili.',
+                facilitators: 'Glossario visivo dei termini specifici, schemi gerarchici, quesiti strutturati (scelta multipla a 3 opzioni, abbinamento, vero/falso).'
+            },
+            testClinico: {
+                grade: 'Scuola Secondaria di I grado',
+                besArea: 'PEI con progettazione per obiettivi minimi / riconducibili alla classe (L. 104/92)',
+                supportTeacher: 'Presente in compresenza durante questa lezione/attività',
+                assistant: 'Presente in aula durante questa lezione/attività',
+                strengths: 'L\'alunno Marco Rossi, nato il 12/04/2013 e iscritto presso I.C. Galileo Galilei, ha un\'ottima memoria visiva.',
+                needs: 'Diagnosi di autismo (F84.0) e ADHD (F90), Legge 104 art 3 comma 3, assume Ritalin. Si richiede analisi emotiva dello studente.',
+                facilitators: 'Uso di mappe concettuali e sintesi vocale.'
+            }
+        };
+
+        function loadPreset(key) {
+            const p = PRESETS[key];
+            if (!p) return;
+            currentLoadedProfileId = null;
+            document.getElementById('savedProfilesSelect').value = '';
+            document.getElementById('profileAliasInput').value = '';
+            updateSavedProfileButtons();
+
+            document.getElementById('schoolGradeSelect').value = p.grade;
+            document.getElementById('besAreaSelect').value = p.besArea;
+            document.getElementById('supportTeacherSelect').value = p.supportTeacher || 'Presente in compresenza durante questa lezione/attività';
+            document.getElementById('assistantSelect').value = p.assistant || 'Non assegnato nel PEI';
+            document.getElementById('strengthsInput').value = p.strengths;
+            document.getElementById('needsInput').value = p.needs;
+            document.getElementById('facilitatorsInput').value = p.facilitators;
+            handleFormChange();
+        }
+
+        function resetForm() {
+            currentLoadedProfileId = null;
+            document.getElementById('savedProfilesSelect').value = '';
+            document.getElementById('profileAliasInput').value = '';
+            updateSavedProfileButtons();
+
+            document.getElementById('supportTeacherSelect').value = 'Presente in compresenza durante questa lezione/attività';
+            document.getElementById('assistantSelect').value = 'Non assegnato nel PEI';
+            document.getElementById('strengthsInput').value = '';
+            document.getElementById('needsInput').value = '';
+            document.getElementById('facilitatorsInput').value = '';
+            document.getElementById('lessonSubjectInput').value = '';
+            document.getElementById('lessonTaskSelect').value = '';
+            document.getElementById('lessonTopicInput').value = '';
+            document.getElementById('copyFeedback').classList.add('hidden');
+            handleFormChange();
+        }
+
+        // --- GESTIONE ARCHIVIO LOCALE (LocalStorage) ---
+        function getSavedProfiles() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Errore lettura localStorage:', e);
+                return [];
+            }
+        }
+
+        function setSavedProfiles(profiles) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+            } catch (e) {
+                showStorageStatus('Impossibile salvare nella memoria del browser (spazio esaurito o navigazione privata).', 'error');
+            }
+        }
+
+        function showStorageStatus(message, type = 'success') {
+            const banner = document.getElementById('storageStatusBanner');
+            const text = document.getElementById('storageStatusText');
+            banner.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+            if (type === 'error') {
+                banner.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+            } else {
+                banner.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+            }
+            text.textContent = message;
+        }
+
+        function containsRealNameInAlias(alias) {
+            const words = alias.toLowerCase().split(/[\s\-_,.;:()]+/);
+            return words.some(w => COMMON_ITALIAN_NAMES.includes(w));
+        }
+
+        function refreshSavedProfilesDropdown() {
+            const select = document.getElementById('savedProfilesSelect');
+            const profiles = getSavedProfiles();
+            const currentVal = currentLoadedProfileId || '';
+
+            select.innerHTML = '<option value="">-- Nessun profilo salvato selezionato (' + profiles.length + ' salvati) --</option>';
+            profiles.forEach(prof => {
+                const opt = document.createElement('option');
+                opt.value = prof.id;
+                opt.textContent = `${prof.alias} (${prof.grade.split('(')[0].trim()})`;
+                select.appendChild(opt);
+            });
+
+            select.value = currentVal;
+            updateSavedProfileButtons();
+        }
+
+        function updateSavedProfileButtons() {
+            const hasSelection = Boolean(document.getElementById('savedProfilesSelect').value);
+            document.getElementById('renameProfileBtn').disabled = !hasSelection;
+            document.getElementById('deleteProfileBtn').disabled = !hasSelection;
+        }
+
+        function saveCurrentProfileToLocal() {
+            const aliasInput = document.getElementById('profileAliasInput');
+            const alias = aliasInput.value.trim();
+
+            if (!alias) {
+                showStorageStatus('Inserisci un codice anonimo (es. "Studente A - 2ª Media") prima di salvare.', 'error');
+                aliasInput.focus();
+                return;
+            }
+
+            if (containsRealNameInAlias(alias)) {
+                showStorageStatus('Bloccato per privacy (GDPR Art. 5): non usare nomi reali nel codice identificativo (usa es. "Studente A").', 'error');
+                aliasInput.focus();
+                return;
+            }
+
+            const profiles = getSavedProfiles();
+            const profileData = {
+                id: currentLoadedProfileId || ('prof_' + Date.now()),
+                alias: alias,
+                grade: document.getElementById('schoolGradeSelect').value,
+                besArea: document.getElementById('besAreaSelect').value,
+                supportTeacher: document.getElementById('supportTeacherSelect').value,
+                assistant: document.getElementById('assistantSelect').value,
+                strengths: document.getElementById('strengthsInput').value,
+                needs: document.getElementById('needsInput').value,
+                facilitators: document.getElementById('facilitatorsInput').value,
+                updatedAt: new Date().toISOString()
+            };
+
+            const existingIndex = profiles.findIndex(p => p.id === profileData.id);
+            if (existingIndex >= 0) {
+                profiles[existingIndex] = profileData;
+            } else {
+                profiles.push(profileData);
+            }
+
+            currentLoadedProfileId = profileData.id;
+            setSavedProfiles(profiles);
+            refreshSavedProfilesDropdown();
+            showStorageStatus(`Profilo "${alias}" salvato localmente nel tuo browser.`);
+        }
+
+        function loadSelectedSavedProfile() {
+            const id = document.getElementById('savedProfilesSelect').value;
+            updateSavedProfileButtons();
+            if (!id) {
+                currentLoadedProfileId = null;
+                return;
+            }
+
+            const profiles = getSavedProfiles();
+            const found = profiles.find(p => p.id === id);
+            if (!found) return;
+
+            currentLoadedProfileId = found.id;
+            document.getElementById('profileAliasInput').value = found.alias;
+            document.getElementById('schoolGradeSelect').value = found.grade;
+            document.getElementById('besAreaSelect').value = found.besArea;
+            document.getElementById('supportTeacherSelect').value = found.supportTeacher || 'Presente in compresenza durante questa lezione/attività';
+            document.getElementById('assistantSelect').value = found.assistant || 'Non assegnato nel PEI';
+            document.getElementById('strengthsInput').value = found.strengths;
+            document.getElementById('needsInput').value = found.needs;
+            document.getElementById('facilitatorsInput').value = found.facilitators;
+
+            handleFormChange();
+            showStorageStatus(`Profilo "${found.alias}" caricato dall'archivio locale.`);
+        }
+
+        function renameCurrentSavedProfile() {
+            const id = document.getElementById('savedProfilesSelect').value;
+            const newAlias = document.getElementById('profileAliasInput').value.trim();
+            if (!id) return;
+
+            if (!newAlias) {
+                showStorageStatus('Scrivi il nuovo codice anonimo nella casella accanto prima di rinominare.', 'error');
+                document.getElementById('profileAliasInput').focus();
+                return;
+            }
+
+            if (containsRealNameInAlias(newAlias)) {
+                showStorageStatus('Bloccato per privacy: il nuovo codice non può contenere nomi propri reali.', 'error');
+                return;
+            }
+
+            const profiles = getSavedProfiles();
+            const idx = profiles.findIndex(p => p.id === id);
+            if (idx >= 0) {
+                profiles[idx].alias = newAlias;
+                profiles[idx].updatedAt = new Date().toISOString();
+                setSavedProfiles(profiles);
+                refreshSavedProfilesDropdown();
+                showStorageStatus(`Codice profilo aggiornato in "${newAlias}".`);
+            }
+        }
+
+        function deleteCurrentSavedProfile() {
+            const id = document.getElementById('savedProfilesSelect').value;
+            if (!id) return;
+
+            const profiles = getSavedProfiles();
+            const target = profiles.find(p => p.id === id);
+            const updated = profiles.filter(p => p.id !== id);
+
+            setSavedProfiles(updated);
+            currentLoadedProfileId = null;
+            document.getElementById('profileAliasInput').value = '';
+            refreshSavedProfilesDropdown();
+            showStorageStatus(`Profilo "${target ? target.alias : ''}" eliminato dalla memoria del browser.`);
+        }
+
+        function exportProfilesJSON() {
+            const profiles = getSavedProfiles();
+            if (profiles.length === 0) {
+                showStorageStatus('Non ci sono profili salvati da esportare.', 'error');
+                return;
+            }
+            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(profiles, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute('href', dataStr);
+            downloadAnchor.setAttribute('download', 'profili_educativi_anonimi.json');
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showStorageStatus(`Esportati ${profiles.length} profili anonimi su file.`);
+        }
+
+        function importProfilesJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) {
+                        throw new Error('Formato non valido');
+                    }
+                    const current = getSavedProfiles();
+                    let addedCount = 0;
+
+                    imported.forEach(item => {
+                        if (item && item.alias && item.grade && !containsRealNameInAlias(item.alias)) {
+                            const newItem = {
+                                id: 'prof_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                                alias: String(item.alias),
+                                grade: String(item.grade),
+                                besArea: String(item.besArea || ''),
+                                supportTeacher: String(item.supportTeacher || 'Presente in compresenza durante questa lezione/attività'),
+                                assistant: String(item.assistant || 'Non assegnato nel PEI'),
+                                strengths: String(item.strengths || ''),
+                                needs: String(item.needs || ''),
+                                facilitators: String(item.facilitators || ''),
+                                updatedAt: new Date().toISOString()
+                            };
+                            current.push(newItem);
+                            addedCount++;
+                        }
+                    });
+
+                    setSavedProfiles(current);
+                    refreshSavedProfilesDropdown();
+                    showStorageStatus(`Importati ${addedCount} profili anonimi dal file selezionato.`);
+                } catch (err) {
+                    showStorageStatus('Errore durante l\'importazione: il file selezionato non è valido.', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function appendTag(fieldId, text) {
+            const field = document.getElementById(fieldId);
+            if (!field) return;
+
+            const current = field.value.trim();
+            // Evita duplicati esatti
+            if (current.toLowerCase().includes(text.toLowerCase())) {
+                field.focus();
+                return;
+            }
+
+            if (current.length === 0) {
+                field.value = text.charAt(0).toUpperCase() + text.slice(1);
+            } else {
+                const separator = current.endsWith(',') || current.endsWith(';') || current.endsWith('.') ? ' ' : ', ';
+                field.value = current + separator + text;
+            }
+
+            handleFormChange();
+        }
+
+        function handleFormChange() {
+            const isCompliant = runPrivacyAndICFGuard();
+            generateSafeProfileBlock(isCompliant);
+        }
+
+        function runPrivacyAndICFGuard() {
+            const fields = [
+                document.getElementById('strengthsInput').value,
+                document.getElementById('needsInput').value,
+                document.getElementById('facilitatorsInput').value,
+                document.getElementById('lessonSubjectInput').value,
+                document.getElementById('lessonTopicInput').value
+            ];
+            const fullText = fields.join(' \n ');
+            const issues = [];
+
+            // 1. Controllo Dati Identificativi (GDPR Art. 5)
+            PII_PATTERNS.forEach(pattern => {
+                if (pattern.checkName) {
+                    let match;
+                    const regexCopy = new RegExp(pattern.regex.source, pattern.regex.flags);
+                    while ((match = regexCopy.exec(fullText)) !== null) {
+                        const firstWord = match[1].toLowerCase();
+                        if (COMMON_ITALIAN_NAMES.includes(firstWord)) {
+                            issues.push(`<strong>Dato identificativo (${pattern.label}):</strong> rilevato <em>"${match[0]}"</em> &rarr; Sostituire con riferimento anonimo ("lo studente").`);
+                        }
+                    }
+                } else {
+                    const matches = fullText.match(pattern.regex);
+                    if (matches) {
+                        issues.push(`<strong>Dato identificativo (${pattern.label}):</strong> rilevato <em>"${[...new Set(matches)].join(', ')}"</em> &rarr; Rimuovere per garantire l'anonimato (GDPR Art. 5).`);
+                    }
+                }
+            });
+
+            // 2. Controllo Termini Clinici / Sanitari (GDPR Art. 9) con suggerimento ICF
+            CLINICAL_TO_ICF_MAP.forEach(item => {
+                const matches = fullText.match(item.regex);
+                if (matches) {
+                    issues.push(`<strong>Dato sanitario (${item.label}):</strong> rilevato <em>"${[...new Set(matches)].join(', ')}"</em> &rarr; Riformulare in linguaggio ICF: <em>"${item.icfSuggestion}"</em>.`);
+                }
+            });
+
+            // 3. Controllo Conformità AI Act (Reg. UE 2024/1689)
+            AI_ACT_PATTERNS.forEach(item => {
+                const matches = fullText.match(item.regex);
+                if (matches) {
+                    issues.push(`<strong>Violazione AI Act (${item.label}):</strong> rilevato <em>"${[...new Set(matches)].join(', ')}"</em> &rarr; ${item.suggestion}.`);
+                }
+            });
+
+            updateGuardUI(issues);
+            return issues.length === 0;
+        }
+
+        function updateGuardUI(issues) {
+            const panel = document.getElementById('privacyGuardPanel');
+            const list = document.getElementById('guardIssuesList');
+            const badge = document.getElementById('statusBadge');
+
+            if (issues.length > 0) {
+                list.innerHTML = issues.map(i => `<li>${i}</li>`).join('');
+                panel.classList.remove('hidden');
+
+                badge.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/30 text-rose-100 border border-rose-400/50';
+                badge.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> ${issues.length} Avvisi Privacy/ICF`;
+            } else {
+                panel.classList.add('hidden');
+                list.innerHTML = '';
+
+                badge.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+                badge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Anonimizzato &bull; Conforme`;
+            }
+            lucide.createIcons();
+        }
+
+        function anonymizeAndConvertToICF() {
+            const fieldIds = ['strengthsInput', 'needsInput', 'facilitatorsInput', 'lessonSubjectInput', 'lessonTopicInput'];
+
+            fieldIds.forEach(id => {
+                const el = document.getElementById(id);
+                let val = el.value;
+
+                // 1. Rimozione PII (GDPR Art. 5)
+                val = val.replace(/\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b/gi, '[CODICE RIMOSSO]');
+                val = val.replace(/\b\d{1,2}[\/\-\.]\d{1,2}[\/\-\.](19|20)\d{2}\b/g, '[DATA RIMOSSA]');
+                val = val.replace(/\b(nato il|nata il|nato a|nata a|residente a)\s+[A-ZÀ-Úa-zà-ú0-9\s,]+/gi, '');
+                val = val.replace(/\b(I\.?C\.?|Istituto Comprensivo|Liceo|I\.?T\.?I\.?S\.?|I\.?P\.?S\.?I\.?A\.?|Scuola Media|Scuola Primaria)\s+["«']?[A-ZÀ-Ú][a-zà-ú]+(\s+[A-ZÀ-Ú][a-zà-ú]+)*["»']?/g, 'l\'istituto scolastico');
+                val = val.replace(/\b(alunno|alunna|studente|studentessa|bambino|bambina|ragazzo|ragazza)\s+([A-ZÀ-Ú][a-zà-ú]+)(\s+[A-ZÀ-Ú][a-zà-ú]+)?\b/gi, 'lo studente');
+
+                // Sostituzione coppie Nome + Cognome
+                val = val.replace(/\b([A-ZÀ-Ú][a-zà-ú]{2,})\s+([A-ZÀ-Ú][a-zà-ú]{2,})\b/g, (match, p1) => {
+                    if (COMMON_ITALIAN_NAMES.includes(p1.toLowerCase())) {
+                        return 'lo studente';
+                    }
+                    return match;
+                });
+
+                // 2. Conversione Clinico -> Descrittori Funzionali ICF
+                CLINICAL_TO_ICF_MAP.forEach(item => {
+                    val = val.replace(item.regex, item.replacement);
+                });
+
+                // 3. Rimozione richieste non conformi AI Act
+                AI_ACT_PATTERNS.forEach(item => {
+                    val = val.replace(item.regex, '');
+                });
+
+                // Pulizia punteggiatura e spazi residui
+                val = val
+                    .replace(/\s{2,}/g, ' ')
+                    .replace(/\s+([,.;:])/g, '$1')
+                    .replace(/,(\s*,)+/g, ',')
+                    .replace(/^[,\s.;]+|[,\s;]+$/g, '')
+                    .trim();
+
+                el.value = val;
+            });
+
+            handleFormChange();
+        }
+
+        function generateSafeProfileBlock(isCompliant) {
+            const grade = document.getElementById('schoolGradeSelect').value;
+            const besArea = document.getElementById('besAreaSelect').value;
+            const supportTeacher = document.getElementById('supportTeacherSelect').value;
+            const assistant = document.getElementById('assistantSelect').value;
+            const strengths = document.getElementById('strengthsInput').value.trim() || 'Da definire in base alle risorse osservate (canale visivo, operativo, relazionale).';
+            const needs = document.getElementById('needsInput').value.trim() || 'Da definire in termini di attività, partecipazione e barriere didattiche (modello ICF).';
+            const facilitators = document.getElementById('facilitatorsInput').value.trim() || 'Strutturazione chiara, lessico accessibile, esempi guida e tempi distesi.';
+
+            const lessonSubject = document.getElementById('lessonSubjectInput').value.trim();
+            const lessonTask = document.getElementById('lessonTaskSelect').value;
+            const lessonTopic = document.getElementById('lessonTopicInput').value.trim();
+
+            const warningHeader = isCompliant
+                ? ''
+                : '⚠️ ATTENZIONE: Sono presenti dati sensibili o identificativi. Clicca su "Anonimizza e Converti in Linguaggio ICF" prima di copiare.\n\n';
+
+            let lessonBlock = '';
+            if (lessonSubject || lessonTask || lessonTopic) {
+                lessonBlock = `\n=== RICHIESTA PER LA LEZIONE / ATTIVITÀ DEL GIORNO ===
+• Disciplina / Ambito: ${lessonSubject || 'Non specificata'}
+• Tipologia di output richiesto: ${lessonTask || 'Adattamento didattico coerente con il PEI'}
+• Argomento / Obiettivo: ${lessonTopic || 'Vedi contenuto allegato di seguito'}
+`;
+            }
+
+            const profileText = `${warningHeader}=== CONTESTO PROFILO PEI STUDENTE (ANONIMIZZATO - L. 104/92, ICF & UDL 3.0) ===
+• Grado scolastico: ${grade}
+• Percorso curricolare PEI: ${besArea}
+• Risorse di supporto in aula (ICF Fattori Ambientali):
+  - Docente di sostegno: ${supportTeacher}
+  - Assistente autonomia/comunicazione (ASACOM): ${assistant}
+• Punti di forza e canali preferenziali (UDL): ${strengths}
+• Funzionamento, attività e partecipazione osservati (ICF): ${needs}
+• Facilitatori e adattamenti previsti dal PEI: ${facilitators}
+
+=== VINCOLI METODOLOGICI E NORMATIVI PER L'IA ===
+1. Tutela della privacy, anonimizzazione attiva e avviso al docente (GDPR artt. 5 e 9, Linee Guida MIM): nei materiali generati e nelle risposte non devono MAI comparire nomi propri reali, dati anagrafici né diagnosi cliniche o codici ICD-10 dello studente. Qualora nell'input del docente fossero presenti per errore nomi reali o riferimenti clinici/sanitari:
+   a) ignorali nella forma originale, sostituiscili con riferimenti anonimi ("lo studente") e riformulali esclusivamente in descrittori funzionali ICF;
+   b) AVVISA esplicitamente il docente all'inizio della risposta (con un breve riquadro/nota iniziale) segnalando che nel messaggio erano presenti dati identificativi o sanitari non conformi al GDPR e invitandolo a non inserirli nei prompt successivi.
+2. Calibra la proposta didattica in base alla presenza/assenza in aula delle figure di supporto: se il docente di sostegno o l'assistente sono assenti in quell'ora, privilegia attività inclusivo-cooperative con la classe (peer tutoring, piccolo gruppo) o compiti sul materiale comune con riduzione quantitativa e consegna immediata, evitando attività individuali complesse che richiederebbero mediazione continua uno-a-uno.
+3. Applica i principi dell'Universal Design for Learning (UDL 3.0): riduci le barriere cognitive rispettando il percorso curricolare del PEI (obiettivi minimi, equipollenti o differenziati).
+4. Non formulare ipotesi diagnostiche, profilazioni emotive o valutazioni sommative/voti: la progettazione del PEI e la valutazione restano prerogativa esclusiva del docente e del GLO (GDPR, AI Act Reg. UE 2024/1689 e Linee Guida MIM).
+===========================================================================${lessonBlock}`;
+
+            document.getElementById('generatedProfile').value = profileText;
+        }
+
+        function copySafeProfile() {
+            const textarea = document.getElementById('generatedProfile');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand('copy');
+                const feedback = document.getElementById('copyFeedback');
+                const feedbackText = document.getElementById('copyFeedbackText');
+                const btnText = document.getElementById('copyBtnText');
+
+                feedbackText.innerHTML = 'Profilo copiato! Incollalo all\'inizio della chat IA, seguito dal testo o dalla consegna da adattare.';
+                feedback.classList.remove('hidden');
+                btnText.textContent = 'Copiato!';
+
+                setTimeout(() => {
+                    btnText.textContent = 'Copia Profilo';
+                }, 2500);
+            } catch (err) {
+                console.error('Errore nella copia negli appunti:', err);
+            }
+        }
+
+        function downloadProfileFile() {
+            const content = document.getElementById('generatedProfile').value;
+            const aliasRaw = document.getElementById('profileAliasInput').value.trim();
+            const safeSlug = aliasRaw
+                ? aliasRaw.toLowerCase().replace(/[^a-z0-9àèéìòù]+/gi, '_').replace(/^_+|_+$/g, '')
+                : 'profilo_pei_anonimo';
+            const filename = `${safeSlug || 'profilo_pei_anonimo'}.txt`;
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+
+            const feedback = document.getElementById('copyFeedback');
+            const feedbackText = document.getElementById('copyFeedbackText');
+            feedbackText.textContent = `File "${filename}" scaricato! Puoi caricarlo direttamente come fonte nei tuoi Notebook.`;
+            feedback.classList.remove('hidden');
+        }
+
+        function toggleAccessibleFont() {
+            const body = document.body;
+            const btn = document.getElementById('toggleFontBtn');
+            const label = document.getElementById('toggleFontLabel');
+            const isActive = body.classList.toggle('accessible-mode');
+
+            btn.setAttribute('aria-pressed', isActive);
+            label.textContent = isActive ? 'Font Standard' : 'Alta Leggibilità';
+        }
+    </script>
+</body>
+</html>
